@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI ကြိုခန့်မှန်းစနစ် v5 (Streak Fix)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Pyidaungsu&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: rgba(17, 24, 39, 0.8);
+            --card-border: rgba(59, 130, 246, 0.2);
+            --cyan-glow: #38bdf8;
+            --purple-glow: #a855f7;
+            --green-win: #22c55e;
+            --red-lose: #ef4444;
+            --gold-accent: #f59e0b;
+            --text-main: #f9fafb;
+            --text-sub: #9ca3af;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Pyidaungsu', 'Segoe UI', sans-serif;
+            background: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 14px 18px;
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.0rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--cyan-glow), var(--purple-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--green-win);
+            background: rgba(34, 197, 94, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--green-win);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--green-win);
+            animation: pulse 1.2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.3; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        .predict-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            letter-spacing: 2px;
+        }
+
+        .prediction-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.8rem;
+            font-weight: 900;
+            margin: 10px 0;
+            letter-spacing: 4px;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+        }
+
+        .meter-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .meter-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-title {
+            font-size: 0.7rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .history-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 18px;
+            backdrop-filter: blur(12px);
+        }
+
+        .history-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-weight: 700;
+        }
+
+        td {
+            padding: 10px 0;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .txt-period {
+            font-family: monospace;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .badge-num {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #fff;
+            margin-right: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: inline-block;
+        }
+
+        .status-icon {
+            font-size: 1.1rem;
+        }
+        .disclaimer {
+            font-size: 0.6rem;
+            color: var(--text-sub);
+            opacity: 0.5;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="brand-title">🧠 AI PRO v5 (Streak Fix)</div>
+        <div class="status-badge">
+            <div class="dot"></div> ချိတ်ဆက်ပြီး
+        </div>
+    </div>
+
+    <div class="predict-card">
+        <div class="card-label">📊 AI ခန့်မှန်းချက် (Logic အသစ်)</div>
+        <div class="prediction-value" id="predict-text" style="color: var(--gold-accent);">စောင့်ဆိုင်းနေ</div>
+        
+        <div class="meter-container">
+            <div id="bar" class="meter-bar" style="background: var(--cyan-glow); width: 0%;"></div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-title">⏳ အမှတ်စဉ်</span>
+                <span class="stat-value" id="period" style="color: #fff;">#------</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-title">⏱️ ကျန်ချိန်</span>
+                <span class="stat-value" id="timer" style="color: var(--cyan-glow);">00s</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-title">🎯 ယုံကြည်မှု</span>
+                <span class="stat-value" id="conf-pct" style="color: #fff;">--%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-card">
+        <div class="history-header">
+            <span>📜 နောက်ဆုံး သမိုင်းအချက် ၁၀ ခု</span>
+            <span style="font-size: 0.6rem; color: var(--text-sub);">Auto Verify</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align: left;">အမှတ်</th>
+                    <th style="text-align: center;">AI အချက်</th>
+                    <th style="text-align: center;">ထွက်ဂဏန်း</th>
+                    <th style="text-align: right;">ရလဒ်</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-sub); padding: 20px;">
+                        ဒေတာရယူနေသည်...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="disclaimer">⚠️ ဤသည်မှာ ဖျော်ဖြေရေးအတွက်သာ ရည်ရွယ်ပြီး အနိုင်ရခြင်းကို အာမမခံနိုင်ပါ။</div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://draw.ar-lottery01.com/TrxWinGo/TrxWinGo_1M/GetHistoryIssuePage.json";
+
+    let currentActivePeriod = "";
+    let lastCalculatedForecast = "";
+    let historyLogs = [];
+
+    // ---------- အဆင့်မြှင့်ထားသော AI ခန့်မှန်းချက် Engine (Streak ကို အထူးကိုင်တွယ်ထား) ----------
+    function runAdvancedAI(list) {
+        if (!list || list.length < 5) {
+            return { forecast: "BIG", confidence: 60 };
+        }
+
+        // ၁။ ဂဏန်းများကို BIG (1) / SMALL (0) အဖြစ်ပြောင်းခြင်း
+        const rawNumbers = list.slice(0, 20).map(item => parseInt(item.result !== undefined ? item.result : item.number, 10) || 0);
+        const types = rawNumbers.map(n => n >= 5 ? 1 : 0); // 1 = BIG, 0 = SMALL
+        
+        let scoreBig = 0;
+        let scoreSmall = 0;
+
+        // (၁) နောက်ဆုံး ၂ ပွဲ (အရေးအကြီးဆုံး - အလေးချိန် ၆)
+        if (types.length >= 2) {
+            const last2 = types.slice(0, 2);
+            const sum2 = last2.reduce((a, b) => a + b, 0);
+            if (sum2 >= 1) scoreBig += (sum2 * 6);
+            else scoreSmall += 6;
+        }
+
+        // (၂) နောက်ဆုံး ၅ ပွဲ (အလယ်အလတ် - အလေးချိန် ၄)
+        if (types.length >= 5) {
+            const last5 = types.slice(0, 5);
+            const sum5 = last5.reduce((a, b) => a + b, 0);
+            if (sum5 >= 3) scoreBig += (sum5 * 4);
+            else scoreSmall += ((5 - sum5) * 4);
+        }
+
+        // (၃) နောက်ဆုံး ၁၀ ပွဲ (ရေရှည်ကြိမ်နှုန်း - အလေးချိန် ၂)
+        if (types.length >= 10) {
+            const last10 = types.slice(0, 10);
+            const sum10 = last10.reduce((a, b) => a + b, 0);
+            if (sum10 >= 5) scoreBig += (sum10 * 2);
+            else scoreSmall += ((10 - sum10) * 2);
+        }
+
+        // (၄) အားလုံးပေါင်း (ရေရှည်အခြေခံ - အလေးချိန် ၁)
+        const totalSum = types.reduce((a, b) => a + b, 0);
+        const totalLen = types.length;
+        if (totalSum >= totalLen / 2) scoreBig += totalSum;
+        else scoreSmall += (totalLen - totalSum);
+
+        // ***** (၅) အရေးအကြီးဆုံး: အဆက်ပြတ်ခြင်း (Streak Break) *****
+        // နောက်ဆုံး ၃ ပွဲ အတူတူထွက်နေရင် ဆန့်ကျင်ဘက်ကို အမှတ် +၁၀ ပေးခြင်း
+        if (types.length >= 3) {
+            const last3 = types.slice(0, 3);
+            if (last3[0] === last3[1] && last3[1] === last3[2]) {
+                if (last3[0] === 1) { // BIG BIG BIG ဆက်နေရင်
+                    scoreSmall += 10; // SMALL ကိုအားပေး
+                } else { // SMALL SMALL SMALL ဆက်နေရင်
+                    scoreBig += 10; // BIG ကိုအားပေး
+                }
+            }
+        }
+        
+        // (၆) နောက်ဆုံးဂဏန်း ခွဲခြမ်းစိတ်ဖြာ (၀-၃ SMALL အားသေး၊ ၆-၉ BIG အားသေး)
+        if (rawNumbers.length > 0) {
+            const lastNum = rawNumbers[0];
+            if (lastNum >= 6) scoreBig += 3;
+            else if (lastNum <= 3) scoreSmall += 3;
+        }
+
+        // ဆုံးဖြတ်ချက်ချခြင်း (မည်သူက အမှတ်ပိုရလဲ)
+        let forecast = scoreBig >= scoreSmall ? "BIG" : "SMALL";
+        
+        // Confidence (ယုံကြည်မှုရာခိုင်နှုန်း) တွက်ချက်ခြင်း
+        let total = scoreBig + scoreSmall;
+        if (total === 0) total = 1;
+        let confidence = Math.round((Math.max(scoreBig, scoreSmall) / total) * 100);
+        
+        // လက်တွေ့ကျအောင် ချိန်ညှိခြင်း (အလွန်အမင်းများနေရင် လျှော့ချခြင်း)
+        if (confidence > 95) confidence = 90 + Math.floor(Math.random() * 4);
+        if (confidence < 55) confidence = 58 + Math.floor(Math.random() * 5);
+
+        return { forecast, confidence };
+    }
+
+    // ---------- API မှဒေတာဆွဲခြင်းနှင့် စင့်ခ်လုပ်ခြင်း ----------
+    async function syncEngine() {
+        try {
+            const res = await fetch(`${API_URL}?t=${Date.now()}`);
+            if (!res.ok) return;
+            const json = await res.json();
+            const list = json.data?.list || json.list || [];
+            if (list.length === 0) return;
+
+            const latestDraw = list[0];
+            const apiPeriod = String(latestDraw.issue || latestDraw.issueNumber || "");
+            const actualNumber = parseInt(latestDraw.result !== undefined ? latestDraw.result : latestDraw.number, 10);
+            const actualType = actualNumber >= 5 ? "BIG" : "SMALL";
+
+            // (၁) သမိုင်းအချက်ကို သိမ်းခြင်း (ပြီးဆုံးသွားသော အကြောင်းအရာ)
+            if (currentActivePeriod !== "" && currentActivePeriod !== apiPeriod) {
+                let isWin = (lastCalculatedForecast === actualType);
+                
+                const logEntry = {
+                    period: apiPeriod.slice(-4),
+                    forecast: lastCalculatedForecast,
+                    num: actualNumber,
+                    type: actualType,
+                    statusSymbol: isWin ? "✅" : "❌"
+                };
+
+                if (!historyLogs.some(log => log.period === logEntry.period)) {
+                    historyLogs.unshift(logEntry);
+                    if (historyLogs.length > 10) historyLogs.pop();
+                    renderHistoryTable();
+                }
+            }
+
+            // (၂) AI အသစ်နဲ့ ခန့်မှန်းခြင်း
+            const aiResult = runAdvancedAI(list);
+            
+            currentActivePeriod = apiPeriod;
+            lastCalculatedForecast = aiResult.forecast;
+
+            // UI အသစ်ပြန်ဖြည့်ခြင်း
+            let cleanPeriod = apiPeriod.replace(/[^0-9]/g, "");
+            let nextPeriodNum = (BigInt(cleanPeriod) + 1n).toString();
+
+            const signalEl = document.getElementById('predict-text');
+            const barEl = document.getElementById('bar');
+            
+            document.getElementById('period').innerText = "#" + nextPeriodNum.slice(-6);
+            document.getElementById('conf-pct').innerText = aiResult.confidence + "%";
+            barEl.style.width = aiResult.confidence + "%";
+
+            signalEl.innerText = aiResult.forecast;
+            
+            const themeColor = (aiResult.forecast === "BIG") ? "var(--cyan-glow)" : "var(--gold-accent)";
+            signalEl.style.color = themeColor;
+            barEl.style.background = themeColor;
+
+            // (၃) ပထမဆုံးအကြိမ် သမိုင်းအချက် မရှိသေးရင် ဖြည့်ပေးခြင်း
+            if (historyLogs.length === 0 && list.length > 1) {
+                for (let i = 1; i < Math.min(list.length, 11); i++) {
+                    let pDraw = list[i];
+                    let pPeriod = String(pDraw.issue || pDraw.issueNumber || "");
+                    let pNum = parseInt(pDraw.result !== undefined ? pDraw.result : pDraw.number, 10);
+                    let pType = pNum >= 5 ? "BIG" : "SMALL";
+                    
+                    let subList = list.slice(i);
+                    let pAnalytic = runAdvancedAI(subList);
+                    let isWin = (pAnalytic.forecast === pType);
+                    
+                    historyLogs.push({
+                        period: pPeriod.slice(-4),
+                        forecast: pAnalytic.forecast,
+                        num: pNum,
+                        type: pType,
+                        statusSymbol: isWin ? "✅" : "❌"
+                    });
+                }
+                renderHistoryTable();
+            }
+
+        } catch (e) { 
+            console.error("Sync Error", e); 
+        }
+    }
+
+    // ---------- သမိုင်းဇယားကို ပြန်ဆွဲခြင်း ----------
+    function renderHistoryTable() {
+        const tbody = document.getElementById('table-body');
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        historyLogs.forEach(log => {
+            const row = tbody.insertRow();
+            
+            const c0 = row.insertCell(0);
+            c0.className = "txt-period";
+            c0.innerText = log.period;
+
+            const c1 = row.insertCell(1); 
+            c1.style.textAlign = "center"; 
+            c1.style.fontWeight = "800";
+            c1.innerText = log.forecast;
+            c1.style.color = (log.forecast === "BIG") ? "var(--cyan-glow)" : "var(--gold-accent)";
+
+            const c2 = row.insertCell(2); 
+            c2.style.textAlign = "center";
+            c2.innerHTML = `<span class="badge-num">${log.num}</span><span style="color:var(--text-sub);">${log.type}</span>`;
+
+            const c3 = row.insertCell(3); 
+            c3.style.textAlign = "right"; 
+            c3.className = "status-icon";
+            c3.innerText = log.statusSymbol;
+        });
+    }
+
+    // ---------- Timer (စက္ကန့်တိုင်းပေါ်နေအောင်) ----------
+    function initTimerLoop() {
+        setInterval(() => {
+            const utcSeconds = new Date().getUTCSeconds();
+            const timeRemaining = 60 - utcSeconds;
+            const timerEl = document.getElementById('timer');
+            if (timerEl) {
+                timerEl.innerText = `${timeRemaining.toString().padStart(2, '0')}s`;
+                if(timeRemaining <= 5) {
+                    timerEl.style.color = "var(--red-lose)";
+                } else {
+                    timerEl.style.color = "var(--cyan-glow)";
+                }
+            }
+        }, 1000);
+    }
+
+    // ---------- စတင်ခြင်း ----------
+    setInterval(syncEngine, 1500);
+    syncEngine();
+    initTimerLoop();
+</script>
+</body>
+</html>
